@@ -1,0 +1,161 @@
+{% if product %}
+
+<button
+  id="open-customizer"
+  style="padding:12px 20px;background:#000;color:#fff;border:none;cursor:pointer"
+>
+  Customize this product
+</button>
+
+<!-- ===== MODAL ===== -->
+<div id="customizer-modal" style="display:none;">
+  <div class="customizer-overlay"></div>
+
+  <div class="customizer-popup">
+
+    <!-- CLOSE -->
+    <button id="close-customizer">✕</button>
+
+    <!-- LOADER -->
+    <div id="customizer-loader">
+      <div class="spinner"></div>
+      <p>Loading customizer…</p>
+    </div>
+
+    <!-- IFRAME -->
+    <iframe
+      id="customizer-iframe"
+      src=""
+      frameborder="0"
+      allowfullscreen
+    ></iframe>
+
+  </div>
+</div>
+
+<style>
+  .customizer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 9998;
+  }
+
+  .customizer-popup {
+    position: fixed;
+    inset: 40px;
+    background: #fff;
+    z-index: 9999;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 70%;
+    margin: auto;
+  }
+
+  .customizer-popup iframe {
+    width: 100%;
+    height: 100%;
+    display: none; /* hidden until loaded */
+  }
+
+  #close-customizer {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10001;
+    background: #000;
+    color: #fff;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  /* ===== LOADER ===== */
+  #customizer-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    z-index: 10000;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #ddd;
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media(max-width:768px){
+    .customizer-popup{
+      inset: 0;
+      border-radius: 0;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const openBtn = document.getElementById("open-customizer");
+  const modal = document.getElementById("customizer-modal");
+  const closeBtn = document.getElementById("close-customizer");
+  const iframe = document.getElementById("customizer-iframe");
+  const loader = document.getElementById("customizer-loader");
+
+  openBtn.addEventListener("click", function () {
+    const productId = "{{ product.id }}";
+    const variantId = "{{ product.selected_or_first_available_variant.id }}";
+    const imageUrl = "{{ product.featured_image | image_url }}";
+
+    // Reset state
+    loader.style.display = "flex";
+    iframe.style.display = "none";
+
+  iframe.src =
+  "/apps/product-customizer/?" +
+  "product={{ product.id }}" +
+  "&variant={{ product.selected_or_first_available_variant.id }}" +
+  "&image={{ product.featured_image | image_url | url_encode }}";
+
+
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+  });
+
+  // Hide loader when iframe fully loads
+  iframe.addEventListener("load", function () {
+    loader.style.display = "none";
+    iframe.style.display = "block";
+  });
+
+  closeBtn.addEventListener("click", closeCustomizer);
+  document.querySelector(".customizer-overlay").addEventListener("click", closeCustomizer);
+
+  function closeCustomizer() {
+    modal.style.display = "none";
+    iframe.src = "";
+    document.body.style.overflow = "";
+  }
+</script>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product Customizer Button",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
